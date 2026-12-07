@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>មើលបាតដៃងាយៗ (Easy Palm Reading Flow)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --btn-bg: #0f172a;
+      --primary: #f59e0b;
+      --primary-soft: rgba(245, 158, 11, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Kantumruy Pro', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 60px;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      color: var(--primary);
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ប៊ូតុងជ្រើសរើសធំៗ ងាយចុច */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--btn-bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .choice-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .choice-btn small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .choice-btn.active small {
+      color: #fde68a;
+    }
+
+    /* ប៊ូតុងបង្ហោះរូបភាព */
+    .photo-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--btn-bg);
+      border: 1px dashed var(--border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .photo-bar:hover {
+      border-color: var(--primary);
+    }
+
+    #preview-img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--primary);
+      display: none;
+    }
+
+    /* ប្រអប់លទ្ធផលភ្លាមៗ */
+    .result-card {
+      background: linear-gradient(145deg, #1e293b, #172033);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 20px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .result-header h2 {
+      color: var(--primary);
+      font-size: 1.25rem;
+    }
+
+    .tag-element {
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .result-item {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+    }
+
+    .synthesis {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--success);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-print {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .btn-reset {
+      background: #334155;
+      color: #fff;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .step-card, .action-row { display: none !important; }
+      .result-card { border: 1px solid #999; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🔮 កម្មវិធីមើលបាតដៃងាយៗ (១ នាទី)</h1>
+    <p>គ្រាន់តែចុចជ្រើសរើសលក្ខណៈបាតដៃខាងក្រោម លទ្ធផលនឹងបង្ហាញភ្លាមៗ!</p>
+  </header>
+
+  <!-- ជំហានទី ១៖ គោលដៅ & ដៃសកម្ម -->
+  <div class="step-card">
+    <div class="step-title">១. ជ្រើសប្រធានបទ និងដៃសកម្ម (ជំហានទី ១ & ២)</div>
+    <div class="choice-grid" data-group="topic" style="margin-bottom: 12px;">
+      <div class="choice-btn active" data-val="ការងារ និងអាជីព">💼 ការងារ</div>
+      <div class="choice-btn" data-val="ស្នេហា និងទំនាក់ទំនង">❤️ ស្នេហា</div>
+      <div class="choice-btn" data-val="ការអភិវឌ្ឍខ្លួន">🌱 អភិវឌ្ឍខ្លួន</div>
+      <div class="choice-btn" data-val="ទូទៅ">✨ ទូទៅ</div>
+    </div>
+
+    <div class="choice-grid" data-group="hand">
+      <div class="choice-btn active" data-val="ស្តាំ">✋ ប្រើដៃស្តាំជាចម្បង<small>ដៃសកម្ម = ស្តាំ</small></div>
+      <div class="choice-btn" data-val="ឆ្វេង">🤚 ប្រើដៃឆ្វេងជាចម្បង<small>ដៃសកម្ម = ឆ្វេង</small></div>
+    </div>
+  </div>
+
+  <!-- ជំហានទី ២៖ បង្ហោះរូបភាពបាតដៃ (ជាជម្រើស) -->
+  <div class="step-card">
+    <div class="step-title">២. ដាក់រូបភាពបាតដៃដើម្បីងាយមើលផ្ទៀងផ្ទាត់ (ជាជម្រើស)</div>
+    <div class="photo-bar" onclick="document.getElementById('palmFile').click()">
+      <img id="preview-img" alt="បាតដៃ" />
+      <div>
+        <div style="font-weight: 600; color: var(--primary);">📸 ចុចទីនេះដើម្បីរើសរូបភាពបាតដៃ</div>
+        <small style="color: var(--muted);">ពន្លឺភ្លឺច្បាស់ គ្មានស្រមោល និងលាតដៃឱ្យត្រង់</small>
+      </div>
+      <input type="file" id="palmFile" accept="image/*" hidden onchange="showPhoto(event)" />
+    </div>
+  </div>
+
+  <!-- ជំហានទី ៣៖ រូបរាងដៃ (ធាតុទាំង ៤) -->
+  <div class="step-card">
+    <div class="step-title">៣. រូបរាងបាតដៃ និងម្រាមដៃ (ជំហានទី ៣៖ ធាតុទាំង ៤)</div>
+    <div class="choice-grid" data-group="element">
+      <div class="choice-btn" data-val="earth">🟫 ធាតុដី<small>បាតដៃការ៉េ + ម្រាមខ្លី</small></div>
+      <div class="choice-btn active" data-val="air">🌬️ ធាតុខ្យល់<small>បាតដៃការ៉េ + ម្រាមវែង</small></div>
+      <div class="choice-btn" data-val="fire">🔥 ធាតុភ្លើង<small>បាតដៃវែង + ម្រាមខ្លី</small></div>
+      <div class="choice-btn" data-val="water">💧 ធាតុទឹក<small>បាតដៃវែង + ម្រាមវែង</small></div>
+    </div>
+  </div>
+
+  <!-- ជំហានទី ៤៖ បន្ទាត់ធំៗទាំង ៤ -->
+  <div class="step-card">
+    <div class="step-title">៤. លក្ខណៈបន្ទាត់ធំៗទាំង ៤ (ជំហានទី ៤)</div>
+
+    <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 6px;">• បន្ទាត់បេះដូង (ខាងលើបង្អស់)៖</p>
+    <div class="choice-grid" data-group="heart" style="margin-bottom: 12px;">
+      <div class="choice-btn active" data-val="កោងឡើង">កោងឡើងទៅម្រាមចង្អុល<small>កក់ក្តៅ បើកចំហអារម្មណ៍</small></div>
+      <div class="choice-btn" data-val="ត្រង់">បន្ទាត់ត្រង់<small>គ្រប់គ្រងអារម្មណ៍ គិតហេតុផល</small></div>
+    </div>
+
+    <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 6px;">• បន្ទាត់ប្រាជ្ញា (នៅកណ្តាល)៖</p>
+    <div class="choice-grid" data-group="head" style="margin-bottom: 12px;">
+      <div class="choice-btn active" data-val="ត្រង់វែង">ត្រង់វែង<small>គិតបែបតក្កវិជ្ជា ល្អិតល្អន់</small></div>
+      <div class="choice-btn" data-val="កោងចុះ">កោងចុះក្រោម<small>ស្រមើស្រមៃ ច្នៃប្រឌិត</small></div>
+      <div class="choice-btn" data-val="ខ្លី">ខ្លី<small>គិតរហ័សទាន់ចិត្ត</small></div>
+    </div>
+
+    <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 6px;">• បន្ទាត់ជីវិត (ជុំវិញគល់មេដៃ)៖</p>
+    <div class="choice-grid" data-group="life" style="margin-bottom: 12px;">
+      <div class="choice-btn active" data-val="ជ្រៅ និងកោងធំ">ជ្រៅ និងកោងធំ<small>កម្លាំងកាយមាំមួន ស្វាហាប់</small></div>
+      <div class="choice-btn" data-val="រាក់ ឬកោងតូច">រាក់ ឬកោងតូច<small>ប្រុងប្រយ័ត្ន សន្សំថាមពល</small></div>
+    </div>
+
+    <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 6px;">• បន្ទាត់វាសនា (បញ្ឈរកណ្តាលដៃ)៖</p>
+    <div class="choice-grid" data-group="fate">
+      <div class="choice-btn active" data-val="ត្រង់ច្បាស់">ត្រង់ច្បាស់<small>អាជីពនឹងនរ គោលដៅច្បាស់</small></div>
+      <div class="choice-btn" data-val="ដាច់ៗ ឬប្តូរទិស">ដាច់ៗ ឬប្តូរទិស<small>ផ្លាស់ប្តូរការងារច្រើនដំណាក់កាល</small></div>
+    </div>
+  </div>
+
+  <!-- ជំហានទី ៥៖ ជម្រាលសាច់ដុំ (អាចចុចរើសច្រើន) -->
+  <div class="step-card">
+    <div class="step-title">៥. ជម្រាលសាច់ដុំលេចធ្លោ (ចុចរើសបានច្រើន)</div>
+    <div class="choice-grid" id="mounts-grid">
+      <div class="choice-btn active" data-mount="Jupiter">👑 Jupiter<small>ក្រោមម្រាមចង្អុល (ដឹកនាំ)</small></div>
+      <div class="choice-btn" data-mount="Saturn">⚖️ Saturn<small>ក្រោមម្រាមកណ្តាល (វិន័យ)</small></div>
+      <div class="choice-btn" data-mount="Apollo">🎨 Apollo<small>ក្រោមម្រាមនាងដៃ (សិល្បៈ)</small></div>
+      <div class="choice-btn active" data-mount="Mercury">💬 Mercury<small>ក្រោមម្រាមកូនដៃ (ចរចា)</small></div>
+      <div class="choice-btn" data-mount="Venus">❤️ Venus<small>គល់មេដៃ (កម្លាំងកាយ)</small></div>
+      <div class="choice-btn" data-mount="Luna">🌙 Luna<small>គែមក្រោម (វិចារណញាណ)</small></div>
+    </div>
+  </div>
+
+  <!-- លទ្ធផលសរុបភ្លាមៗ -->
+  <div class="result-card" id="result-box"></div>
+</div>
+
+<script>
+  const state = {
+    topic: "ការងារ និងអាជីព",
+    hand: "ស្តាំ",
+    element: "air",
+    heart: "កោងឡើង",
+    head: "ត្រង់វែង",
+    life: "ជ្រៅ និងកោងធំ",
+    fate: "ត្រង់ច្បាស់",
+    mounts: ["Jupiter", "Mercury"]
+  };
+
+  const ELEMENT_DATA = {
+    earth: {
+      title: "ធាតុដី (Earth)",
+      desc: "ជាក់ស្តែង មានស្ថេរភាព អត់ធ្មត់ ឧស្សាហ៍ព្យាយាម និងចូលចិត្តធ្វើការតាមផែនការច្បាស់លាស់។"
+    },
+    air: {
+      title: "ធាតុខ្យល់ (Air)",
+      desc: "ពូកែគិត វិភាគ ទំនាក់ទំនង រៀនសូត្រអ្វីថ្មីៗ និងចូលចិត្តស្វែងរកហេតុផល។"
+    },
+    fire: {
+      title: "ធាតុភ្លើង (Fire)",
+      desc: "មានថាមពលខ្ពស់ ឆន្ទៈមុតមាំ ហ៊ានចាប់ផ្តើម សម្រេចចិត្តលឿន និងពូកែដឹកនាំក្រុម។"
+    },
+    water: {
+      title: "ធាតុទឹក (Water)",
+      desc: "មានអារម្មណ៍ជ្រៅ យល់ចិត្តអ្នកដទៃ ពូកែសង្កេត និងមានភាពច្នៃប្រឌិតខ្ពស់។"
+    }
+  };
+
+  const MOUNT_LABELS = {
+    Jupiter: "ភាពជាអ្នកដឹកនាំ និងមហិច្ឆតា",
+    Saturn: "វិន័យ និងការទទួលខុសត្រូវខ្ពស់",
+    Apollo: "ភាពច្នៃប្រឌិត និងសិល្បៈ",
+    Mercury: "សមត្ថភាពនិយាយ និងការចរចា",
+    Venus: "ភាពកក់ក្តៅ និងកម្លាំងកាយ",
+    Luna: "វិចារណញាណ និងការស្រមើស្រមៃ"
+  };
+
+  // ចុចជ្រើសរើសប៊ូតុងទោល
+  document.querySelectorAll('.choice-grid[data-group]').forEach(grid => {
+    const group = grid.dataset.group;
+    grid.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        grid.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state[group] = btn.dataset.val;
+        renderResult();
+      });
+    });
+  });
+
+  // ចុចជ្រើសរើសជម្រាលសាច់ដុំ (រើសបានច្រើន)
+  document.querySelectorAll('#mounts-grid .choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('active');
+      state.mounts = Array.from(document.querySelectorAll('#mounts-grid .choice-btn.active'))
+        .map(b => b.dataset.mount);
+      renderResult();
+    });
+  });
+
+  function showPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('preview-img');
+      img.src = e.target.result;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetAll() {
+    location.reload();
+  }
+
+  function renderResult() {
+    const el = ELEMENT_DATA[state.element];
+    const passiveHand = state.hand === "ស្តាំ" ? "ឆ្វេង" : "ស្តាំ";
+
+    const heartTxt = state.heart === "កោងឡើង"
+      ? "កក់ក្តៅ យល់ចិត្តអ្នកដទៃ និងបើកចំហអារម្មណ៍។"
+      : "គ្រប់គ្រងអារម្មណ៍បានល្អ ស្មោះត្រង់ និងគិតហេតុផល។";
+
+    const headTxt = state.head === "ត្រង់វែង"
+      ? "គិតបែបតក្កវិជ្ជា វិភាគល្អិតល្អន់ និងមានហេតុផលច្បាស់លាស់។"
+      : state.head === "កោងចុះ"
+        ? "ស្រមើស្រមៃខ្ពស់ មានគំនិតច្នៃប្រឌិត និងបត់បែនបានល្អ។"
+        : "គិតរហ័សទាន់ចិត្ត និងសម្រេចចិត្តបានលឿន។";
+
+    const lifeTxt = state.life.includes("ជ្រៅ")
+      ? "កម្លាំងកាយមាំមួន ភាពស្វាហាប់ និងថាមពលជីវិតពេញលេញ។"
+      : "ចេះប្រុងប្រយ័ត្ន និងគ្រប់គ្រងសន្សំថាមពលបានល្អ។";
+
+    const fateTxt = state.fate === "ត្រង់ច្បាស់"
+      ? "ភាពនឹងនរក្នុងអាជីព មានគោលដៅ និងទំនួលខុសត្រូវច្បាស់លាស់។"
+      : "មានការផ្លាស់ប្តូរការងារ ឬចំណាប់អារម្មណ៍ច្រើនដំណាក់កាល។";
+
+    const mountSummary = state.mounts.length
+      ? state.mounts.map(m => `${m} (${MOUNT_LABELS[m]})`).join(" • ")
+      : "តុល្យភាពស្មើគ្នាទូទៅ";
+
+    document.getElementById('result-box').innerHTML = `
+      <div class="result-header">
+        <h2>📋 លទ្ធផលវិភាគបាតដៃរបស់អ្នក</h2>
+        <span class="tag-element">${el.title}</span>
+      </div>
+
+      <div class="result-item"><strong>• គោលដៅ & ដៃ (ជំហាន ១–២)៖</strong> ផ្តោតលើ <u>${state.topic}</u> | ដៃសកម្ម៖ <strong>ដៃ${state.hand}</strong> (បច្ចុប្បន្ន) • ដៃអកម្ម៖ <strong>ដៃ${passiveHand}</strong> (ពីកំណើត)</div>
+      <div class="result-item"><strong>• អត្តចរិតធាតុដៃ (ជំហាន ៣)៖</strong> ${el.desc}</div>
+      <div class="result-item"><strong>• បន្ទាត់បេះដូង (${state.heart})៖</strong> ${heartTxt}</div>
+      <div class="result-item"><strong>• បន្ទាត់ប្រាជ្ញា (${state.head})៖</strong> ${headTxt}</div>
+      <div class="result-item"><strong>• បន្ទាត់ជីវិត (${state.life})៖</strong> ${lifeTxt}</div>
+      <div class="result-item"><strong>• បន្ទាត់វាសនា (${state.fate})៖</strong> ${fateTxt}</div>
+      <div class="result-item"><strong>• ជម្រាលសាច់ដុំលេចធ្លោ (ជំហាន ៥)៖</strong> ${mountSummary}</div>
+
+      <div class="synthesis">
+        <strong>✨ សរុបសេចក្តីតាមក្បួនផ្សំ ៣ ចំណុច (ជំហានទី ៦)៖</strong><br>
+        អ្នកមាន <strong>${el.title}</strong> បន្ទាត់ប្រាជ្ញាបែប <strong>«${state.head}»</strong> និងបន្ទាត់បេះដូង <strong>«${state.heart}»</strong>។ 
+        សម្រាប់ផ្នែក <strong>«${state.topic}»</strong> អ្នកមានសក្តានុពលខ្លាំងក្នុងការប្រើប្រាស់ភាពវៃឆ្លាត ការរៀបចំផែនការ និងភាពជឿជាក់លើខ្លួនឯងដើម្បីសម្រេចគោលដៅ។
+      </div>
+
+      <div class="action-row">
+        <button class="btn-action btn-reset" onclick="resetAll()">🔄 កំណត់ឡើងវិញ</button>
+        <button class="btn-action btn-print" onclick="window.print()">🖨️ រក្សាទុកជា PDF / បោះពុម្ព</button>
+      </div>
+    `;
+  }
+
+  // បង្ហាញលទ្ធផលដំបូងភ្លាមពេលបើកទំព័រ
+  renderResult();
+</script>
+
+</body>
+</html>
